@@ -1,0 +1,34 @@
+name: Automated Security Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  security-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@beta
+        with:
+          prompt: |
+            Review this pull request for security vulnerabilities. Check for:
+            - SQL injection
+            - Cross-site scripting (XSS)
+            - Authentication and authorization issues
+            - Sensitive data exposure (API keys, passwords, tokens)
+            - Insecure dependencies
+            - Input validation problems
+            - Cryptographic weaknesses
+            - OWASP Top 10 issues
+
+            Post inline comments for each finding with a severity level (Critical / High / Medium / Low)
+            and a concrete fix recommendation.
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
